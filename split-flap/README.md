@@ -76,6 +76,18 @@ the narrow look of board lettering), `--sf-split`, `--sf-split-color`,
 `--sf-perspective`, `--sf-nudge` (glyph baseline, for fonts that sit high or
 low). Tiles are dark in any theme, as real boards are.
 
+## SwiftUI
+
+[`SplitFlap.swift`](./SplitFlap.swift) is the same engine for iOS 17, macOS 14 and watchOS 10: same drums, same flap timing, same retarget rule. Copy the one file in.
+
+```swift
+SplitFlapText("NOW SERVING")                                         // Vestaboard drum; uppercase it yourself
+SplitFlapText("4,131", drum: SplitFlap.digits, seps: ",", from: "0", height: 40)
+SplitFlapTile("7", drum: nil, flipMs: 320)                           // one flap, flip-clock style
+```
+
+Change the string and tiles flip from what they show now, mid-flap if need be. A new length rebuilds the row and rolls in from `from` (default: the drum's first character). Skin with `SplitFlapStyle` (colors, font, and sizes as fractions of `height`). Reduce Motion snaps straight to the text. No sound in the Swift version.
+
 ## Notes
 
 - `prefers-reduced-motion: reduce` sets characters without flapping.
