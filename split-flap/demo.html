@@ -1,0 +1,52 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>split-flap</title>
+<style>
+  body { margin: 0; padding: 32px 16px; background: #0b0b0c; color: #8a8a8e; font: 14px/1.4 system-ui, sans-serif;
+         display: grid; gap: 40px; justify-items: center; }
+  h2 { margin: 0 0 10px; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; font-weight: 600; }
+  section { text-align: center; max-width: 100%; overflow-x: auto; }
+  #board { font-size: clamp(11px, 3.4vw, 30px); }
+  .clock { font-size: clamp(28px, 8vw, 88px); }
+  #gold { font-size: 56px; --sf-bg: #17130d; --sf-fg: #e9c464; }
+  form { display: flex; gap: 8px; justify-content: center; margin-top: 12px; flex-wrap: wrap; }
+  input, button { font: inherit; padding: 6px 10px; border-radius: 6px; border: 1px solid #333; background: #161618; color: #ddd; }
+</style>
+
+<section>
+  <h2>6 × 22 board (Vestaboard size)</h2>
+  <div id="board"></div>
+  <form id="say"><input id="text" placeholder="Type a message" maxlength="132"><button>Send</button>
+    <button type="button" id="sound">Sound off</button></form>
+</section>
+<section><h2>Clock</h2><span class="clock" data-split-flap data-clock></span></section>
+<section><h2>Countdown to 2027</h2><span class="clock" data-split-flap data-countdown="2027-01-01T00:00:00"></span></section>
+<section><h2>Flip clock style (no cycling), goldbug colors</h2><span id="gold"></span></section>
+
+<script src="split-flap.js"></script>
+<script>
+  const board = new SplitFlap(document.getElementById('board'), { rows: 6, cols: 22 });
+  const pages = [
+    ['DEUS ONLINE      17:42', 'OLLAMA         0.40.11', 'UPTIME           1D 3H', 'LOAD              2.31', 'MEMORY FREE        71%', 'DISK FREE       1.2 TB'],
+    ['NOW SERVING', 'QWEN3.5:122B      87GB', 'GEMMA4:31B        19GB'],
+  ];
+  let n = 0, timer;
+  const rotate = () => { board.set(pages[n++ % pages.length]); timer = setTimeout(rotate, 9000); };
+  rotate();
+  document.getElementById('say').onsubmit = (e) => {
+    e.preventDefault();
+    clearTimeout(timer);
+    board.set(document.getElementById('text').value);
+    timer = setTimeout(rotate, 15000);
+  };
+  document.getElementById('sound').onclick = (e) => {
+    const on = !board.o.sound;
+    for (const el of document.querySelectorAll('.sf')) el.splitFlap.sound(on);
+    e.target.textContent = on ? 'Sound on' : 'Sound off';
+  };
+  const gold = new SplitFlap(document.getElementById('gold'), { drum: null, seps: '$,', stagger: 60, jitter: 0, flipMs: 260 });
+  let price = 4123;
+  const tickGold = () => { gold.set('$' + price.toLocaleString('en-US')); price += Math.round(Math.random() * 40 - 20); };
+  tickGold(); setInterval(tickGold, 3000);
+</script>

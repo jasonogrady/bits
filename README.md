@@ -16,6 +16,7 @@ need) — there's no build step, no package to install, no framework lock-in.
 | [`shop-bell`](./shop-bell) | 🔔 Visitor pulse with a bell on the door — first-party analytics that rings your phone when someone who matters walks in. Drop-in client (configurable browse + goal ⇒ qualified-lead funnel, scroll/dwell, owner opt-out) + Worker/D1 ledger with alert fan-out to a town-crier 📯 hub **and** ntfy direct. Named `pulse` on the wire because "analytics"/"track" get ad-blocked. |
 
 | [`guestbook`](./guestbook) | 📝 "Get notified" signups for a pre-launch site — form (first, last, email, note/referral), thanks page, and a `/admin` dashboard behind a PIN **or the site's own login**: metric tiles, newest-first table, CSV export + Open in Sheets, per-channel notification settings with a send-test button. Fans out to town-crier 📯, ntfy, email, and Twilio SMS. The form can render inside the host site's layout with its own copy. Worker module + D1, zero deps. |
+| [`split-flap`](./split-flap) | 🛫 Split-flap board for any element: messages, clocks, countdowns and prices flip into place, each tile cycling forward through a drum of characters with gravity on the fall and a bounce on the landing. One file, transform-only Web Animations, drop-in `data-split-flap` attributes or a small API, synthesized flap clicks. Defaults to the 6 × 22 Vestaboard grid and character set, so a page designed here matches the physical board. |
 
 ## Conventions
 
