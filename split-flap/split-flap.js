@@ -123,7 +123,7 @@
     constructor(board) {
       this.b = board;
       this.cur = this.target = ' ';
-      this.busy = null;
+      this.running = false;
       this.el = document.createElement('span');
       this.el.className = 'sf-tile';
       this.h = ['sf-top', 'sf-bot', 'sf-top sf-flap', 'sf-bot sf-flap'].map((c) => {
@@ -136,19 +136,24 @@
       this.show(' ');
     }
     show(c) { for (const x of this.h) x.firstChild.textContent = c; }
+    /** Retargets a running tile in place; otherwise starts it. Resolves when the tile shows its latest target. */
     to(c, delay) {
       this.target = c;
-      if (!this.busy) this.busy = this.run(delay).finally(() => { this.busy = null; });
-      return this.busy;
+      if (!this.running) { this.running = true; this.done = this.run(delay); }
+      return this.done;
     }
     async run(delay) {
       const o = this.b.o;
-      if (delay && this.cur !== this.target && o.flipMs > 0) await sleep(delay);
-      while (this.cur !== this.target) {
-        if (o.flipMs <= 0 || reduced() || !this.el.isConnected) { this.cur = this.target; this.show(this.cur); return; }
-        const next = path(this.cur, this.target, o.drum)[0];
-        await this.flip(next, next === this.target);
-        this.cur = next;
+      try {
+        if (delay && this.cur !== this.target && o.flipMs > 0) await sleep(delay);
+        while (this.cur !== this.target) {
+          if (o.flipMs <= 0 || reduced() || !this.el.isConnected) { this.cur = this.target; this.show(this.cur); break; }
+          const next = path(this.cur, this.target, o.drum)[0];
+          await this.flip(next, next === this.target);
+          this.cur = next;
+        }
+      } finally {
+        this.running = false;   // cleared in the same tick the loop sees cur === target, so a later to() always restarts it
       }
     }
     async flip(next, last) {
